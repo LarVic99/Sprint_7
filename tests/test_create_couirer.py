@@ -1,22 +1,44 @@
-import requests 
+import requests
 import pytest
 import allure
 from data import ResponseBody, Url, DataForRegistration
 
+@allure.feature("Создание курьера")
 class TestsCreateNewCourier:
 
-    @allure.title('Test Successful new courier creation. Handle:/api/v1/courier')
-    def test_creation_courier_success (self, generate_courier_data):
-        registration = requests.post(f'{Url.MAIN_URL}{Url.CREATE_COURIER}', json = generate_courier_data[0]) 
-        assert registration.status_code == 201 and (registration.json() == ResponseBody.COURIER_CREATION_SUCCESS)
+    @allure.title('Успешное создание нового курьера')
+    def test_creation_courier_success(self, generate_courier_data):
+        with allure.step("Отправка запроса на создание нового курьера"):
+            registration = requests.post(
+                f'{Url.MAIN_URL}{Url.CREATE_COURIER}',
+                json=generate_courier_data[0]
+            )
 
-    @allure.title('Test Registration of two Identical Couriers Error. Handle:/api/v1/courier')
+        with allure.step("Проверка кода ответа и тела ответа"):
+            assert registration.status_code == 201
+            assert registration.json() == ResponseBody.COURIER_CREATION_SUCCESS
+
+    @allure.title('Ошибка при регистрации двух одинаковых курьеров')
     def test_creation_courier_clone_error(self, create_courier):
-        response = requests.post(f'{Url.MAIN_URL}{Url.CREATE_COURIER}', json = create_courier[0])
-        assert response.status_code == 409 and (response.json() == ResponseBody.COURIER_NAME_ALREADY_EXIST)
+        with allure.step("Повторная отправка запроса с теми же данными"):
+            response = requests.post(
+                f'{Url.MAIN_URL}{Url.CREATE_COURIER}',
+                json=create_courier[0]
+            )
 
-    @allure.title('Test Courier Registration Deficit Data Error, Not enough: Login or Password. Handle:/api/v1/courier') 
+        with allure.step("Проверка кода ответа и сообщения об ошибке"):
+            assert response.status_code == 409
+            assert response.json() == ResponseBody.COURIER_NAME_ALREADY_EXIST
+
+    @allure.title('Ошибка при нехватке обязательных данных (Login/Password)')
     @pytest.mark.parametrize('data_setup', DataForRegistration.reg_data)
     def test_creation_courier_deficit_data_error(self, data_setup):
-        response = requests.post(f'{Url.MAIN_URL}{Url.CREATE_COURIER}', data_setup)
-        assert response.status_code == 400 and (response.json() == ResponseBody.COURIER_REGISTRATION_NOT_ENOUGH_DATA)
+        with allure.step("Отправка запроса с неполными данными"):
+            response = requests.post(
+                f'{Url.MAIN_URL}{Url.CREATE_COURIER}',
+                json=data_setup
+            )
+
+        with allure.step("Проверка кода ответа и тела ошибки"):
+            assert response.status_code == 400
+            assert response.json() == ResponseBody.COURIER_REGISTRATION_NOT_ENOUGH_DATA

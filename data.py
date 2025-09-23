@@ -26,9 +26,9 @@ class DataForOrder:
 
 class DataForRegistration:
     reg_data = [
-        {'login': generators.login_generator(), 'firstName': generators.name_generator()},
-        {'login','password'},
-        {'firstName', 'password'}
+        {'login': generators.login_generator(), 'firstName': generators.name_generator()},  # ОК
+        {'login': 'some_login'},  # Нет пароля
+        {'firstName': 'some_name'}  # Нет логина
     ]
 
 class ResponseBody:
